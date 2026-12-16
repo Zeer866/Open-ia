@@ -17,7 +17,7 @@ const ICONOS = {
 };
 const ic = (n) => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONOS[n] + '</svg>';
 document.querySelectorAll("[data-ic]").forEach((e) => { e.innerHTML = ic(e.dataset.ic); });
-const LOGO = '<img class="logo" src="favicon.svg?v=3" alt="">';
+const LOGO = '<img class="logo" src="favicon.svg?v=4" alt="">';
 
 /* ---------- Almacenamiento (en este navegador) ---------- */
 const store = {
@@ -118,6 +118,7 @@ function md(texto) {
 /* ---------- Utilidades ---------- */
 const EXT = { javascript:"js", js:"js", node:"js", jsx:"jsx", typescript:"ts", ts:"ts", tsx:"tsx", python:"py", py:"py", html:"html", css:"css", json:"json", java:"java", c:"c", cpp:"cpp", "c++":"cpp", csharp:"cs", cs:"cs", "c#":"cs", php:"php", go:"go", rust:"rs", rs:"rs", bash:"sh", sh:"sh", shell:"sh", sql:"sql", lua:"lua", kotlin:"kt", swift:"swift", ruby:"rb", rb:"rb", yaml:"yml", yml:"yml", markdown:"md", md:"md", xml:"xml", dart:"dart" };
 function descargar(nombre, texto) {
+  if (window.OpenIA && typeof window.OpenIA.guardar === "function") { window.OpenIA.guardar(nombre, texto); return; } // app de Android
   const b = new Blob([texto], { type: "text/plain;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(b); a.download = nombre;
@@ -392,4 +393,5 @@ fetch((window.API_BASE || "") + "/api/estado").then((r) => r.json()).then((d) =>
   estado = d; llenarModelos();
   if (d.requiereClave && !ajustes.clave) abrirAjustes(true);
 }).catch(() => { aviso("No pude conectar con el servidor"); });
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); }); }
 })();
