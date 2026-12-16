@@ -1,0 +1,63 @@
+name: Open IA - extraer zip y crear la app
+
+# Se ejecuta cuando subes el archivo open-ia.zip
+# (o a mano: pestaña Actions -> este workflow -> Run workflow)
+on:
+  push:
+    paths:
+      - "open-ia.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extraer el zip (si hay uno nuevo)
+        run: |
+          if [ -f open-ia.zip ]; then
+            unzip -o open-ia.zip
+            rm open-ia.zip
+          else
+            echo "No hay zip nuevo: se usa lo que ya esta en el repositorio"
+          fi
+
+      - name: Guardar los archivos en el repositorio
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Actualizar Open IA" || echo "No hay nada nuevo que guardar"
+          git push
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Aceptar las licencias de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Crear el APK
+        working-directory: android
+        run: |
+          OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          REPO="${GITHUB_REPOSITORY#*/}"
+          gradle assembleDebug --no-daemon -PappUrl="https://${OWNER}.github.io/${REPO}/"
+
+      - name: Publicar el APK para descargarlo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk open-ia.apk
+          gh release create "app-${{ github.run_number }}" open-ia.apk \
+            --title "Open IA para Android (version ${{ github.run_number }})" \
+            --notes "Descarga open-ia.apk en tu celular y abrelo para instalarlo."
