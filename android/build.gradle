@@ -1,3 +1,29 @@
 plugins {
-    id 'com.android.application' version '8.5.2' apply false
+    id 'com.android.application'
+}
+
+// Dirección de la página. El workflow la calcula solo a partir de tu usuario y repositorio.
+def urlApp = project.findProperty('appUrl') ?: 'https://zeer866.github.io/Open-ia/'
+
+android {
+    namespace 'com.openia.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.openia.app'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'APP_URL', '"' + urlApp + '"'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
 }

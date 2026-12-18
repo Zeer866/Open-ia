@@ -3,7 +3,7 @@ plugins {
 }
 
 // Dirección de la página. El workflow la calcula solo a partir de tu usuario y repositorio.
-def urlApp = project.findProperty('appUrl') ?: 'https://zeer866.github.io/abliteration-ia/'
+def urlApp = project.findProperty('appUrl') ?: 'https://zeer866.github.io/Open-ia/'
 
 android {
     namespace 'com.openia.app'
